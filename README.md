@@ -2,7 +2,7 @@
 
 [![Deploy](https://github.com/cweit-dev/terraform-resume-site/actions/workflows/deploy.yml/badge.svg)](https://github.com/cweit-dev/terraform-resume-site/actions/workflows/deploy.yml)
 
-Source and infrastructure for my résumé site, **https://weitdev.com**, a static site on AWS defined in Terraform and deployed by GitHub Actions **without long-lived AWS keys**.
+Source and infrastructure for my résumé site, **https://weitdev.com**, a personal learning project: a static site on AWS (S3, CloudFront, Terraform, GitHub Actions with OIDC, Cloudflare DNS, plus a Lambda/DynamoDB visitor counter) defined in Terraform and deployed by GitHub Actions **without long-lived AWS keys**.
 
 ## Architecture
 ```mermaid
@@ -35,4 +35,4 @@ screenshots/          v1 Terraform output and live page
 EXPLANATION.md        notes on the original v1 build
 ```
 
-— Carl Weitzel · IT Support Engineer | Identity & Access • Networking • Security · [weitdev.com](https://weitdev.com)
+— Carl Weitzel · IT Support | NOC | Cloud Operations · [weitdev.com](https://weitdev.com)

@@ -1,37 +1,38 @@
 # terraform-resume-site
 
-A minimal, production-grade static website hosted on AWS S3 + CloudFront, built and maintained entirely with Terraform and GitHub Actions.
+[![Deploy](https://github.com/cweit-dev/terraform-resume-site/actions/workflows/deploy.yml/badge.svg)](https://github.com/cweit-dev/terraform-resume-site/actions/workflows/deploy.yml)
 
-### Resources created
-- S3 bucket configured for static website hosting  
-- CloudFront distribution with free HTTPS (default certificate) and global caching  
-- Public read policy and public-access-block settings required for website mode  
-- GitHub Actions workflow that syncs content and invalidates CloudFront cache on every push to main
-- All resources remain within AWS free-tier limits → $0.00 monthly cost
+Source and infrastructure for my résumé site, **https://weitdev.com**, a personal learning project: a static site on AWS (S3, CloudFront, Terraform, GitHub Actions with OIDC, Cloudflare DNS, plus a Lambda/DynamoDB visitor counter) defined in Terraform and deployed by GitHub Actions **without long-lived AWS keys**.
 
-### Why this exists
-I wanted a single command that reliably produces a publicly reachable HTTPS site without manual console clicks. This repository is that command.
+## Architecture
+```mermaid
+flowchart LR
+  U[Visitor] --> CF_DNS[Cloudflare DNS]
+  CF_DNS --> CDN[Amazon CloudFront<br/>ACM TLS cert · HTTPS only]
+  CDN -->|Origin Access Identity| S3[(Private S3 bucket<br/>weitdev.com)]
+  U -.visitor count.-> API[API Gateway] --> L[Lambda] --> DB[(DynamoDB)]
+  GH[GitHub Actions] -->|OIDC token| IAM[IAM role<br/>github-weitdev-deploy<br/>scoped to this repo + main]
+  IAM -->|s3 sync · invalidate /*| S3
+  IAM --> CDN
+```
 
-### Deployment
-Changes are deployed automatically:
+## How it works
+- **Hosting:** the S3 bucket blocks all public access. Only CloudFront can read it, through an origin access identity. TLS comes from an ACM certificate, and HTTP redirects to HTTPS.
+- **Deploys:** every push to `main` that changes `resume-site/**` runs `deploy.yml`. GitHub's OIDC token is exchanged for a short-lived role session that can only sync this bucket and create invalidations on this distribution. There's one `/*` invalidation per deploy.
+- **Infrastructure:** the `*.tf` files in this repo are the **original v1 stack** (public S3 website bucket + CloudFront default certificate). The live weitdev.com stack (private bucket, OAI, ACM certificate, custom domain) was built from a separate Terraform configuration with an encrypted S3 state backend. Bringing that configuration into this repo, with `terraform plan` showing no changes and CI checks on pull requests, is the next planned step.
+- **Cost:** stays within the AWS free tier ($0/month in practice).
 
-git commit -am "update resume"
-git push
+## What I changed and why
+- **Long-lived keys → OIDC.** The original pipeline used IAM access keys stored as repo secrets. I replaced them with a GitHub OIDC role restricted to `repo:cweit-dev/terraform-resume-site:ref:refs/heads/main` and deleted the old secrets.
+- **Public bucket → private bucket + CloudFront.** The first version used an S3 website endpoint with a public-read policy. The live site now keeps the bucket private.
 
-GitHub Actions runs in <60 seconds → new content is live worldwide.
+## Repo layout
+```
+resume-site/          static site (HTML, Tailwind, JS, résumé PDF)
+*.tf                  Terraform (v1 stack; alignment with live stack in progress)
+.github/workflows/    deploy via OIDC
+screenshots/          v1 Terraform output and live page
+EXPLANATION.md        notes on the original v1 build
+```
 
-Manual commands (for initial creation or local testing):
-
-terraform init
-terraform apply     # creates everything
-terraform destroy   # removes everything (when no longer needed)
-
-
-Live site
-https://db3vo4wsppsgv.cloudfront.net
-
-See screenshots/ for Terraform state output and the live page.
-
-Carl Weitzel
-CompTIA Cloud+ certified
-Seeking Helpdesk / Junior Sysadmin position
+— Carl Weitzel · IT Support | NOC | Cloud Operations · [weitdev.com](https://weitdev.com)

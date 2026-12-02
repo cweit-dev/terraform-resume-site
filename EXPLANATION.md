@@ -1,6 +1,8 @@
 # terraform-resume-site  
 Detailed Explanation  
-Carl Weitzel – December 2025
+Carl Weitzel – December 2025 (updated December 2026)
+
+> This document describes the original v1 build. The live site is https://weitdev.com; see README.md for the current architecture.
 
 This repository provisions and maintains a publicly reachable static website using only Terraform and GitHub Actions.
 
@@ -16,12 +18,12 @@ Operation
 A single git push to main is sufficient to update the live site worldwide within roughly one minute. Manual Terraform commands are retained for the initial creation and for deliberate teardown.
 
 Live URL
-https://db3vo4wsppsgv.cloudfront.net
+https://weitdev.com (the original v1 CloudFront default URL is no longer the public address)
 
 Verification screenshots/ contains the Terraform state output after apply and a capture of the rendered page.
 
 The code is intentionally small, readable in its entirety, and contains no external modules. Changes to content are handled entirely through Git; infrastructure changes are handled entirely through Terraform.
 
 Carl Weitzel  
-CompTIA Cloud+ certified  
-Seeking Helpdesk / Junior Sysadmin position
+IT Support | NOC | Cloud Operations  
+CompTIA Security+, Cloud+, Network+, A+; AWS Certified Cloud Practitioner; ITIL 4 Foundation
